@@ -1,0 +1,77 @@
+{
+  "written": "2026-12-08",
+  "status": "Fixed before any result was computed. A situation, its conditions and its mapping are not changed because of the vendors a result does or does not contain.",
+  "source": "optimization-plan_v2.md, phase C. Six buyer situations from questions buyers ask, not from any vendor's strengths.",
+  "rules": {
+    "vendors": "All 105 vendors in research/access.json and research/vendors_new/, the same test for each. A vendor matches a condition only when its own pages, as recorded, state it; 'not stated', 'named' and 'not readable' do not match.",
+    "most_often_missing": "The condition whose removal gives the largest set when the other conditions are intersected. Ties go to the condition listed first. The widened sentence names only the vendors added by dropping it, alphabetically.",
+    "dates": "The earliest and latest read date of the quotes behind the matched vendors' conditions (each quote's own read date, otherwise the vendor's reading date).",
+    "sign_in": "Mean of six continents from the final sign-in time table (protocol v1), listed alphabetically with no ordering by speed. Vendors without a mean are counted as not measured.",
+    "order": "Every list is alphabetical by vendor name, case-insensitive, as on the rest of the site."
+  },
+  "situations": [
+    {
+      "id": "S1",
+      "h2": "Investors or buyers are in mainland China or elsewhere in Asia",
+      "conditions": [
+        {"id": "china", "label": "say something about using the room from mainland China", "test": {"kind": "stated", "field": "china_access"}},
+        {"id": "asia_hosting", "label": "name a place in Asia for hosting", "test": {"kind": "stated", "field": "asia_hosting"}},
+        {"id": "zh_ja", "label": "name Chinese or Japanese among the interface languages", "test": {"kind": "lang_any", "field": "ui_languages", "languages": ["Chinese", "Japanese"]}}
+      ],
+      "dropped": [],
+      "not_settled": ["whether documents, not only the sign-in page, open from inside mainland China on the parties' own networks without a VPN", "how long documents take to load from Asia; only the sign-in page is timed here, from Tokyo"]
+    },
+    {
+      "id": "S2",
+      "h2": "The seller is in the EU, the documents must stay in the EU, and the buyers are in the US",
+      "conditions": [
+        {"id": "eu_storage", "label": "name a storage place in the EU", "test": {"kind": "place_regex", "field": "data_location", "pattern": "\\b(EU|European Union|EEA|European Economic Area|Austria|Belgium|Bulgaria|Croatia|Cyprus|Czech Republic|Czechia|Denmark|Estonia|Finland|France|Germany|Greece|Hungary|Ireland|Italy|Latvia|Lithuania|Luxembourg|Malta|Netherlands|Poland|Portugal|Romania|Slovakia|Slovenia|Spain|Sweden|Vienna|Brussels|Sofia|Zagreb|Nicosia|Prague|Copenhagen|Tallinn|Helsinki|Paris|Berlin|Athens|Budapest|Dublin|Rome|Riga|Vilnius|Valletta|Amsterdam|Warsaw|Lisbon|Bucharest|Bratislava|Ljubljana|Madrid|Stockholm)\\b", "note": "Tested on the places recorded for data_location. 'Europe' alone does not count, because it is wider than the EU. A city counts only when it is an EU capital or the place also names the country."}},
+        {"id": "support_247", "label": "say support is available around the clock (24/7) on at least one plan or channel", "test": {"kind": "set", "set": "SUP_247", "note": "The set the support page counts: the recorded support hours say round-the-clock support in any spelling (24/7, 24x7, 7 x 24, around the clock, 24 hours a day) on at least one plan or channel; being able to send a request at any hour does not count. Rule corrected 2026-12-08 from a literal '24/7' match."}}
+      ],
+      "dropped": [],
+      "not_settled": ["whether backups, logs and support staff access also stay in the EU", "who answers a support request at night in US time zones"]
+    },
+    {
+      "id": "S3",
+      "h2": "Reviewers are spread across time zones and work mostly on phones or tablets",
+      "conditions": [
+        {"id": "native_app", "label": "state a native iOS, iPadOS or Android app on their own pages", "test": {"kind": "stated", "field": "mobile_apps"}},
+        {"id": "support_247", "label": "say support is available around the clock (24/7) on at least one plan or channel", "test": {"kind": "set", "set": "SUP_247"}},
+        {"id": "viewer_tracking", "label": "say they record what individual users or viewers do with documents", "test": {"kind": "set", "set": "VT"}}
+      ],
+      "dropped": [],
+      "not_settled": ["how large spreadsheets and drawings display in the app", "whether the app records the same viewer activity as the browser"]
+    },
+    {
+      "id": "S4",
+      "h2": "Large files have to be uploaded over a slow connection",
+      "conditions": [
+        {"id": "no_file_limit", "label": "state there is no size limit on a single file", "test": {"kind": "set", "set": "NOLIM"}},
+        {"id": "bulk_or_desktop", "label": "name folder upload, zip extraction, a desktop uploader or a sync client", "test": {"kind": "channels_any", "field": "upload_channels", "values": ["folder upload", "zip extraction", "desktop uploader or app", "sync client"], "note": "The fixed channel values the upload methods page counts as whole folders, zip files and desktop upload. Free-text 'other' channels are not read for this test."}}
+      ],
+      "dropped": [{"text": "resumable upload", "reason": "Not a recorded field or channel value; matching it would need a new reading or a judgement on free text."}],
+      "not_settled": ["whether an interrupted upload resumes where it stopped", "how long a large upload takes on a slow connection"]
+    },
+    {
+      "id": "S5",
+      "h2": "Many outside parties take part, and each must accept an NDA before entering",
+      "conditions": [
+        {"id": "nda", "label": "say viewers can be required to accept an NDA or terms of access before opening documents", "test": {"kind": "set", "set": "NDA"}},
+        {"id": "users_unlimited", "label": "say the number of users or viewers is unlimited or that there is no system limit", "test": {"kind": "set", "set": "VL_UNL"}},
+        {"id": "groups", "label": "say permissions are set by user groups or roles", "test": {"kind": "set", "set": "GROUPS"}}
+      ],
+      "dropped": [{"text": "external users not charged extra", "reason": "Whether external users cost extra is not a recorded field; only the stated number of users or viewers is."}],
+      "not_settled": ["whether the NDA step records each viewer's acceptance with a date", "what each added outside user costs where a plan is priced per user"]
+    },
+    {
+      "id": "S6",
+      "h2": "The deal is run in several languages",
+      "conditions": [
+        {"id": "three_langs", "label": "name three or more interface languages", "test": {"kind": "lang_count_min", "field": "ui_languages", "min": 3, "note": "Distinct languages after the site's own name normalisation (for example Simplified and Traditional Chinese count as one)."}},
+        {"id": "translation", "label": "say documents can be translated inside the data room", "test": {"kind": "set", "set": "TRANS"}}
+      ],
+      "dropped": [],
+      "not_settled": ["translation quality and which language pairs are covered", "whether every screen, including Q&A and notifications, is offered in each interface language"]
+    }
+  ]
+}

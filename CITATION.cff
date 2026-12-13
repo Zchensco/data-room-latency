@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below."
+type: dataset
+title: "Data Room Latency dataset"
+version: "2026.12.06"
+date-released: "2026-12-13"
+doi: 10.5281/zenodo.24415851
+license: CC-BY-4.0
+url: "https://dataroomlatency.com/"
+authors:
+  - name: "Data Room Latency"
+keywords:
+  - "virtual data room"
+  - "latency"
+  - "web performance"
+  - "due diligence"
+  - "M&A"
+  - "vendor statements"
